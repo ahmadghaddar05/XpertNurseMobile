@@ -1,99 +1,40 @@
 import 'package:flutter/material.dart';
+import 'package:xpertnurse/View/MedicationReminder.dart';
 import '../Controller/AuthController.dart';
-import 'PatientScreen.dart';
-import 'patientdetailsScreen.dart';
-import 'MedicationSchedule.dart';
 import 'VitalEntryScreen.dart';
+import 'VitalListScreen.dart';
+import 'PatientScreen.dart';
 
-class HomeScreen extends StatelessWidget {
-  static const routeName = "/home"; // ✅ routeName
-
+class HomeScreen extends StatefulWidget {
+  static const routeName = "/home";
   const HomeScreen({super.key});
 
   @override
-  Widget build(BuildContext context) {
-    final email = AuthController.instance.currentUserEmail;
-
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text("Xpert Nurse"),
-        actions: [
-          IconButton(
-            icon: const Icon(Icons.logout),
-            onPressed: () {
-              AuthController.instance.logout();
-              Navigator.pushReplacementNamed(context, "/login"); // ✅ logout works
-            },
-          )
-        ],
-      ),
-      body: ListView(
-        padding: const EdgeInsets.all(16),
-        children: [
-          _Tile(
-            icon: Icons.person,
-            title: "Profile",
-            subtitle: email ?? "View / edit patient info",
-            onTap: () => Navigator.pushNamed(
-              context,
-              PatientScreen.routeName,
-            ),
-          ),
-          _Tile(
-            icon: Icons.favorite,
-            title: "Vitals",
-            subtitle: "Enter patient vitals",
-            onTap: () => Navigator.pushNamed(
-              context,
-              VitalEntryScreen.routeName,
-            ),
-          ),
-          _Tile(
-            icon: Icons.calendar_today,
-            title: "Medication Schedule",
-            subtitle: "View / update medications",
-            onTap: () => Navigator.pushNamed(
-              context,
-              MedicationScheduleScreen.routeName,
-            ),
-          ),
-          _Tile(
-            icon: Icons.list,
-            title: "Patient Details",
-            subtitle: "Detailed info of the patient",
-            onTap: () => Navigator.pushNamed(
-              context,
-              PatientDetailsScreen.routeName,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
+  State<HomeScreen> createState() => _HomeScreenState();
 }
 
-class _Tile extends StatelessWidget {
-  final IconData icon;
-  final String title;
-  final String subtitle;
-  final VoidCallback onTap;
-
-  const _Tile({
-    required this.icon,
-    required this.title,
-    required this.subtitle,
-    required this.onTap,
-  });
+class _HomeScreenState extends State<HomeScreen> {
+  int _index = 0;
+  final _screens = [
+    const PatientScreen(),
+    const VitalEntryScreen(),
+    const VitalListScreen(),
+    const MedicationReminder(id: id, title: title, date: date, time: time)
+  ];
 
   @override
   Widget build(BuildContext context) {
-    return Card(
-      child: ListTile(
-        leading: Icon(icon, color: Colors.teal),
-        title: Text(title),
-        subtitle: Text(subtitle),
-        trailing: const Icon(Icons.arrow_forward_ios, size: 16),
-        onTap: onTap,
+    return Scaffold(
+      body: _screens[_index],
+      bottomNavigationBar: BottomNavigationBar(
+        currentIndex: _index,
+        onTap: (i) => setState(() => _index = i),
+        items: const [
+          BottomNavigationBarItem(icon: Icon(Icons.person), label: "Profile"),
+          BottomNavigationBarItem(icon: Icon(Icons.add), label: "Add Vital"),
+          BottomNavigationBarItem(icon: Icon(Icons.list), label: "Vitals List"),
+          BottomNavigationBarItem(icon: Icon(Icons.alarm), label: "Reminders"),
+        ],
       ),
     );
   }

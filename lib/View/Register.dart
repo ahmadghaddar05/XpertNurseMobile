@@ -2,84 +2,111 @@ import 'package:flutter/material.dart';
 import '../Controller/AuthController.dart';
 
 class RegisterScreen extends StatefulWidget {
-  static const routeName = '/register'; // ✅ added routeName
-
+  static const routeName = '/register';
   const RegisterScreen({super.key});
 
   @override
-  _RegisterScreenState createState() => _RegisterScreenState();
+  State<RegisterScreen> createState() => _RegisterScreenState();
 }
 
 class _RegisterScreenState extends State<RegisterScreen> {
-  final _formKey = GlobalKey<FormState>();
-  final _nameController = TextEditingController();
-  final _emailController = TextEditingController();
-  final _passwordController = TextEditingController();
+  final _form = GlobalKey<FormState>();
+  final _name = TextEditingController();
+  final _email = TextEditingController();
+  final _password = TextEditingController();
+  final _dob = TextEditingController();
 
+  String? _gender;
   bool _loading = false;
 
-  Future<void> _register() async {
-    if (!_formKey.currentState!.validate()) return;
+  Future<void> _submit() async {
+    if (!_form.currentState!.validate() || _gender == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text("Please complete all fields")),
+      );
+      return;
+    }
 
     setState(() => _loading = true);
-
     final ok = await AuthController.instance.register(
-      _nameController.text.trim(),
-      _emailController.text.trim(),
-      _passwordController.text.trim(),
+      _name.text,
+      _email.text,
+      _password.text,
+      gender: _gender,
+      dob: DateTime.tryParse(_dob.text),
     );
 
+    if (!mounted) return;
     setState(() => _loading = false);
 
     if (ok) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text("Registered successfully")),
-      );
-      Navigator.pop(context); // go back to login
+      Navigator.pushReplacementNamed(context, "/home");
     } else {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(AuthController.instance.error ?? "Registration failed")),
-      );
+      final msg = AuthController.instance.error ?? "Registration failed";
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(msg)));
     }
+  }
+
+  @override
+  void dispose() {
+    _name.dispose();
+    _email.dispose();
+    _password.dispose();
+    _dob.dispose();
+    super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(title: const Text("Register")),
-      body: Padding(
-        padding: const EdgeInsets.all(16.0),
-        child: Form(
-          key: _formKey,
-          child: Column(
-            children: [
-              TextFormField(
-                controller: _nameController,
-                decoration: const InputDecoration(labelText: "Name"),
-                validator: (v) =>
-                v == null || v.isEmpty ? "Enter your name" : null,
-              ),
-              TextFormField(
-                controller: _emailController,
-                decoration: const InputDecoration(labelText: "Email"),
-                validator: (v) =>
-                v == null || !v.contains('@') ? "Enter valid email" : null,
-              ),
-              TextFormField(
-                controller: _passwordController,
-                obscureText: true,
-                decoration: const InputDecoration(labelText: "Password"),
-                validator: (v) =>
-                v == null || v.length < 6 ? "Min 6 characters" : null,
-              ),
-              const SizedBox(height: 20),
-              _loading
-                  ? const CircularProgressIndicator()
-                  : ElevatedButton(
-                onPressed: _register,
-                child: const Text("Register"),
-              ),
-            ],
+      body: Center(
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Form(
+            key: _form,
+            child: ListView(
+              children: [
+                TextFormField(
+                  controller: _name,
+                  decoration: const InputDecoration(labelText: "Name"),
+                  validator: (v) => v == null || v.isEmpty ? "Required" : null,
+                ),
+                TextFormField(
+                  controller: _email,
+                  decoration: const InputDecoration(labelText: "Email"),
+                  validator: (v) => v == null || !v.contains('@')
+                      ? "Invalid email"
+                      : null,
+                ),
+                TextFormField(
+                  controller: _password,
+                  decoration: const InputDecoration(labelText: "Password"),
+                  obscureText: true,
+                  validator: (v) => v != null && v.length >= 6
+                      ? null
+                      : "Min 6 chars",
+                ),
+                TextFormField(
+                  controller: _dob,
+                  decoration: const InputDecoration(labelText: "Date of Birth (YYYY-MM-DD)"),
+                ),
+                const SizedBox(height: 10),
+                DropdownButtonFormField<String>(
+                  decoration: const InputDecoration(labelText: "Gender"),
+                  items: const [
+                    DropdownMenuItem(value: "Male", child: Text("Male")),
+                    DropdownMenuItem(value: "Female", child: Text("Female")),
+                  ],
+                  onChanged: (v) => setState(() => _gender = v),
+                ),
+                const SizedBox(height: 20),
+                FilledButton(
+                  onPressed: _loading ? null : _submit,
+                  child: Text(_loading ? "Please wait..." : "Register"),
+                ),
+              ],
+            ),
           ),
         ),
       ),

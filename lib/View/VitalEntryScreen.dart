@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:xpertnurse/Controller/AuthController.dart';
-import 'package:xpertnurse/Controller/AuthStore.dart';
+import 'package:xpertnurse/Controller/authController.dart';
 import 'package:xpertnurse/Model/vital.dart';
+import 'package:xpertnurse/Controller/authStore.dart';
 
 class VitalEntryScreen extends StatefulWidget {
   static const routeName = "/vital-entry";
@@ -46,47 +46,22 @@ class _VitalEntryScreenState extends State<VitalEntryScreen> {
       return;
     }
 
-    // Create 3 vitals
-    final bpVital = Vital(
+    final v = Vital(
       id: DateTime.now().millisecondsSinceEpoch.toString(),
       patientId: email,
-      type: "bp",
-      value: _bp.text.trim(),
-      unit: "mmHg",
+      bloodPressure: _bp.text.trim(),
+      heartRate: int.tryParse(_hr.text.trim()) ?? 0,
+      temperature: double.tryParse(_temp.text.trim()) ?? 0.0,
       takenAt: DateTime.now(),
-      notes: "Blood Pressure",
     );
 
-    final hrVital = Vital(
-      id: (DateTime.now().millisecondsSinceEpoch + 1).toString(),
-      patientId: email,
-      type: "hr",
-      value: _hr.text.trim(),
-      unit: "bpm",
-      takenAt: DateTime.now(),
-      notes: "Heart Rate",
-    );
-
-    final tempVital = Vital(
-      id: (DateTime.now().millisecondsSinceEpoch + 2).toString(),
-      patientId: email,
-      type: "temp",
-      value: _temp.text.trim(),
-      unit: "°C",
-      takenAt: DateTime.now(),
-      notes: "Temperature",
-    );
-
-    // Save them locally
-    await LocalAuthStore.instance.addVital(email, bpVital);
-    await LocalAuthStore.instance.addVital(email, hrVital);
-    await LocalAuthStore.instance.addVital(email, tempVital);
+    await LocalAuthStore.instance.addVital(email, v);
 
     if (!mounted) return;
     setState(() => _saving = false);
 
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text("Vitals saved successfully")),
+      const SnackBar(content: Text("Vital saved successfully")),
     );
 
     Navigator.pop(context);
