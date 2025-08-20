@@ -1,21 +1,10 @@
 import 'package:flutter/material.dart';
-
-// Replace with your actual User model
-class User {
-  final String? fullName;
-  final String? phone;
-  final String? mrn;
-  final String? dob;
-
-  User({this.fullName, this.phone, this.mrn, this.dob});
-}
+import '../Controller/AuthController.dart';
 
 class PatientDetailsScreen extends StatelessWidget {
   static const routeName = "/patient-details";
 
-  final User? user;
-
-  const PatientDetailsScreen({super.key, this.user});
+  const PatientDetailsScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -23,14 +12,25 @@ class PatientDetailsScreen extends StatelessWidget {
       appBar: AppBar(title: const Text("Patient Details")),
       body: Padding(
         padding: const EdgeInsets.all(16.0),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            _infoTile("Full Name", user?.fullName ?? "-"),
-            _infoTile("Phone", user?.phone ?? "-"),
-            _infoTile("MRN", user?.mrn ?? "-"),
-            _infoTile("DOB", user?.dob ?? "-"),
-          ],
+        child: Builder(
+          builder: (_) {
+            final auth = AuthController.instance;
+            final name = auth.name ?? '-';
+            final email = auth.currentUserEmail ?? '-';
+            final phone = auth.phone ?? '-';
+            final gender = auth.gender ?? '-';
+            final dob = auth.dob?.toIso8601String().split('T').first ?? '-';
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                _infoTile("Full Name", name),
+                _infoTile("Email", email),
+                _infoTile("Phone", phone),
+                _infoTile("Gender", gender),
+                _infoTile("DOB", dob),
+              ],
+            );
+          },
         ),
       ),
     );

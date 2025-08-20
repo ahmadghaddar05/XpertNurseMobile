@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
-import 'PatientDetailsScreen.dart';
+import 'patientdetailsScreen.dart';
+import 'VitalEntryScreen.dart';
+import 'MedicationSchedule.dart';
 
 class PatientScreen extends StatelessWidget {
   static const routeName = "/patient-screen";
@@ -26,17 +28,17 @@ class PatientScreen extends StatelessWidget {
             ElevatedButton.icon(
               icon: const Icon(Icons.add),
               label: const Text("Add Vital"),
-              onPressed: () {
-                // TODO: implement Add Vital navigation
-              },
+              onPressed: () =>
+                  Navigator.pushNamed(context, VitalEntryScreen.routeName),
             ),
             const SizedBox(height: 12),
             ElevatedButton.icon(
               icon: const Icon(Icons.medical_services),
               label: const Text("Medication Schedule"),
-              onPressed: () {
-                // TODO: implement Medication Schedule navigation
-              },
+              onPressed: () => Navigator.pushNamed(
+                context,
+                MedicationScheduleScreen.routeName,
+              ),
             ),
           ],
         ),

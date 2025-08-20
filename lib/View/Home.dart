@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:xpertnurse/View/MedicationReminder.dart';
-import '../Controller/AuthController.dart';
+import 'MedicationSchedule.dart';
 import 'VitalEntryScreen.dart';
 import 'VitalListScreen.dart';
 import 'PatientScreen.dart';
@@ -15,11 +14,11 @@ class HomeScreen extends StatefulWidget {
 
 class _HomeScreenState extends State<HomeScreen> {
   int _index = 0;
-  final _screens = [
-    const PatientScreen(),
-    const VitalEntryScreen(),
-    const VitalListScreen(),
-    const MedicationReminder(id: id, title: title, date: date, time: time)
+  final List<Widget> _screens = const [
+    PatientScreen(),
+    VitalEntryScreen(),
+    VitalListScreen(),
+    MedicationScheduleScreen(),
   ];
 
   @override
@@ -29,6 +28,8 @@ class _HomeScreenState extends State<HomeScreen> {
       bottomNavigationBar: BottomNavigationBar(
         currentIndex: _index,
         onTap: (i) => setState(() => _index = i),
+        type: BottomNavigationBarType.fixed,
+        selectedItemColor: Colors.teal,
         items: const [
           BottomNavigationBarItem(icon: Icon(Icons.person), label: "Profile"),
           BottomNavigationBarItem(icon: Icon(Icons.add), label: "Add Vital"),

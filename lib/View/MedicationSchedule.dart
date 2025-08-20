@@ -1,10 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:uuid/uuid.dart';
-import '../Controller/AuthClient.dart';
 import '../Controller/AuthController.dart';
-import '../Model/MedicationReminder.dart';
 import '../Model/medication.dart';
-import '../Store/LocalAuthStore.dart';
+import '../Controller/AuthStore.dart';
 
 class MedicationScheduleScreen extends StatefulWidget {
   static const routeName = "/medication-schedule";

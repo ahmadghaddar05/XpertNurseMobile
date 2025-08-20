@@ -52,7 +52,7 @@ class MedicationReminder {
 
   // Helpers for list encode/decode
   static String encodeList(List<MedicationReminder> reminders) =>
-      reminders.map((r) => r.toJson()).toList().toString();
+      jsonEncode(reminders.map((r) => r.toJson()).toList());
 
   static List<MedicationReminder> decodeList(String raw) {
     final List data = jsonDecode(raw);

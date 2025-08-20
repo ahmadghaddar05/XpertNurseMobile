@@ -9,11 +9,19 @@ class AuthController with ChangeNotifier {
   String? _token;
   String? _error;
   String? _email;
+  String? _name;
+  String? _phone;
+  String? _gender;
+  DateTime? _dob;
 
   bool get isLoading => _loading;
   String? get token => _token;
   String? get error => _error;
   String? get currentUserEmail => _email;
+  String? get name => _name;
+  String? get phone => _phone;
+  String? get gender => _gender;
+  DateTime? get dob => _dob;
 
   Future<bool> login(String email, String password) async {
     _loading = true;
@@ -27,6 +35,7 @@ class AuthController with ChangeNotifier {
       );
       _token = token;
       _email = email;
+      _name ??= email.split('@').first;
       _loading = false;
       notifyListeners();
       return true;
@@ -60,6 +69,10 @@ class AuthController with ChangeNotifier {
         dob: dob,
       );
       _email = email;
+      _name = name;
+      _phone = phone;
+      _gender = gender;
+      _dob = dob;
       _loading = false;
       notifyListeners();
       return true;
@@ -74,6 +87,10 @@ class AuthController with ChangeNotifier {
   void logout() {
     _token = null;
     _email = null;
+    _name = null;
+    _phone = null;
+    _gender = null;
+    _dob = null;
     ApiClient.instance.logout();
     notifyListeners();
   }
